@@ -14,6 +14,11 @@ import { BackgroundVoiceCancellation } from '@livekit/noise-cancellation-node';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'node:url';
 import { Agent } from './agent';
+import {
+  TTS_STATUS_TOPIC,
+  type TtsStatusMessage,
+  handleTtsRequestMessage,
+} from './data-channel-tts';
 
 // Load environment variables from a local file.
 // Make sure to set LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET
@@ -96,6 +101,33 @@ export default defineAgent({
 
     // Join the room and connect to the user
     await ctx.connect();
+
+    const publishTtsStatus = async (statusMessage: TtsStatusMessage) => {
+      const localParticipant = ctx.room.localParticipant;
+      if (!localParticipant) {
+        throw new Error('Local participant unavailable for publishing tts status.');
+      }
+
+      await localParticipant.publishData(new TextEncoder().encode(JSON.stringify(statusMessage)), {
+        reliable: true,
+        topic: TTS_STATUS_TOPIC,
+      });
+    };
+
+    ctx.room.on('dataReceived', async (payload, _participant, _kind, topic) => {
+      await handleTtsRequestMessage({
+        topic,
+        payload,
+        interrupt: async () => {
+          await session.interrupt();
+        },
+        say: async (text) => {
+          const speechHandle = session.say(text, { addToChatCtx: false });
+          await speechHandle.waitForPlayout();
+        },
+        publishStatus: publishTtsStatus,
+      });
+    });
 
     // Greet the user on joining
     session.generateReply({
