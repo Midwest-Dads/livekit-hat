@@ -92,6 +92,14 @@ In production, use the `start` command:
 pnpm run start
 ```
 
+To run a local interactive room client for data-channel TTS testing, use:
+
+```console
+pnpm run room:interactive
+```
+
+By default this client joins `LIVEKIT_ROOM=dev-room`, sends `tts.request` messages when you type text, and prints `tts.status` responses. Use `/help` in the client to see available commands.
+
 ## Frontend & Telephony
 
 Get started quickly with our pre-built frontend starter apps, or add telephony support:

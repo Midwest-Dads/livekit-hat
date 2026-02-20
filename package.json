@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "dev": "pnpm run build && node dist/main.js dev",
     "download-files": "pnpm run build && node dist/main.js download-files",
-    "start": "node dist/main.js start"
+    "start": "node dist/main.js start",
+    "room:interactive": "node scripts/room-interactive.mjs"
   },
   "engines": {
     "node": ">=22.0.0",
@@ -38,7 +39,9 @@
     "@livekit/agents-plugin-livekit": "^1.0.43",
     "@livekit/agents-plugin-silero": "^1.0.43",
     "@livekit/noise-cancellation-node": "^0.1.9",
+    "@livekit/rtc-node": "^0.13.24",
     "dotenv": "^17.2.4",
+    "livekit-server-sdk": "^2.15.0",
     "zod": "^3.25.76"
   }
 }
